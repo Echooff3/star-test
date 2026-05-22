@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Star Hotspots Demo</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="mode-scrolljack">
+
+  <!-- Core App Container -->
+  <div id="app-container">
+    
+    <!-- Mode Switcher Panel -->
+    <header class="control-panel">
+      <div class="panel-inner">
+        <h1 class="logo">Star<span>Hub</span></h1>
+        <div class="mode-toggle">
+          <button id="btn-scrolljack" class="toggle-btn active" aria-label="Switch to Scrolljack Mode">
+            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 13l-7 7-7-7m14-6l-7 7-7-7"></path>
+            </svg>
+            Scrolljack
+          </button>
+          <button id="btn-panzoom" class="toggle-btn" aria-label="Switch to Pinch & Zoom Mode">
+            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
+            </svg>
+            Pinch & Zoom
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrolljack Helper Track (only takes scroll space in scrolljack mode) -->
+    <div id="scroll-track">
+      <div class="scroll-trigger-trigger"></div>
+    </div>
+
+    <!-- Active Viewport containing the Interactive Star Canvas -->
+    <main id="viewport">
+      <div id="star-canvas">
+        <div id="star-wrapper">
+          <!-- 5-Pointed Star SVG (Perfect Golden Ratio Coordinates) -->
+          <svg class="star-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <!-- Star Gradient Shadow/Glow -->
+              <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.08" />
+              </filter>
+            </defs>
+            <path class="star-path" d="M 100 20 L 117.96 75.28 L 176.08 75.28 L 129.07 109.44 L 147.02 164.72 L 100 130.56 L 52.98 164.72 L 69.07 109.44 L 23.92 75.28 L 82.04 75.28 Z" filter="url(#shadow)" />
+          </svg>
+
+          <!-- Hotspots overlays (Positioned precisely at the 5 star tips via percentage coords) -->
+          <div class="hotspots-container">
+            <button class="hotspot" id="hotspot-1" data-index="0" style="left: 50.00%; top: 10.00%;" aria-label="Hotspot 1">
+              <span class="hotspot-ring"></span>
+              <span class="hotspot-dot"></span>
+            </button>
+            <button class="hotspot" id="hotspot-2" data-index="1" style="left: 88.04%; top: 37.64%;" aria-label="Hotspot 2">
+              <span class="hotspot-ring"></span>
+              <span class="hotspot-dot"></span>
+            </button>
+            <button class="hotspot" id="hotspot-3" data-index="2" style="left: 73.51%; top: 82.36%;" aria-label="Hotspot 3">
+              <span class="hotspot-ring"></span>
+              <span class="hotspot-dot"></span>
+            </button>
+            <button class="hotspot" id="hotspot-4" data-index="3" style="left: 26.49%; top: 82.36%;" aria-label="Hotspot 4">
+              <span class="hotspot-ring"></span>
+              <span class="hotspot-dot"></span>
+            </button>
+            <button class="hotspot" id="hotspot-5" data-index="4" style="left: 11.96%; top: 37.64%;" aria-label="Hotspot 5">
+              <span class="hotspot-ring"></span>
+              <span class="hotspot-dot"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode-Specific Hints and Instructions -->
+      <div class="interaction-hint" id="interaction-hint">
+        <span class="scrolljack-hint">Scroll down to explore hotspots</span>
+        <span class="panzoom-hint">Pinch or drag to explore, tap hotspots for info</span>
+      </div>
+    </main>
+
+    <!-- Factoid Overlay Panel (Adapts to modal / bottom-sheet / sidebar) -->
+    <section id="info-overlay" class="info-overlay" aria-live="polite" aria-hidden="true">
+      <div class="card-wrapper">
+        <div class="card-header">
+          <span class="hotspot-indicator">Tip <span id="card-tip-num">1</span></span>
+          <button id="btn-close-card" class="close-btn" aria-label="Close factoid details">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <h2 id="card-title" class="card-title">Factoid Title</h2>
+        <p id="card-description" class="card-description">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- CDN Scripts -->
+  <!-- GSAP Core -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <!-- GSAP ScrollTrigger Plugin -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- Timmy Wil's Panzoom -->
+  <script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
+  <!-- Core Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
